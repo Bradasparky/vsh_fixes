@@ -33,6 +33,9 @@
             validClientsL.push(player);
             if (player.GetTeam() > TF_TEAM_SPECTATOR)
             {
+                if (GetPropInt(player, "m_Shared.m_iDesiredPlayerClass") == TF_CLASS_UNDEFINED)
+                    continue;
+
                 validPlayersL.push(player);
 
                 local isAlive = IsPlayerAlive(player);
