@@ -70,7 +70,7 @@ class MightySlamTrait extends BossTrait
             end = origin + Vector(0, 0, -150)
             hullmin = player.GetBoundingMins()
             hullmax = player.GetBoundingMaxs()
-            mask = 131083 // MASK_NPCWORLDSTATIC
+            mask = 33570827 // MASK_PLAYERSOLID
             ignore = player
         };
         TraceHull(params);
