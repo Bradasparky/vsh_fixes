@@ -35,25 +35,44 @@ AddListener("class_change", 0, function (player, params)
 {
     local currentClass = GetPropInt(player, "m_PlayerClass.m_iClass");
     local desiredClass = params["class"];
-
-    if (IsRoundSetup() && IsValidPlayer(player) && !IsValidBoss(player))
+    if (isRoundSetup)
     {
-        player.SetPlayerClass(desiredClass);
-        player.ForceRegenerateAndRespawn();
-
-        local building = null;
-        local buildingToKill = [];
-        while (building = FindByClassname(building, "obj_*"))
-            if (GetPropEntity(building, "m_hBuilder") == player)
-                buildingToKill.push(building);
-        foreach (building in buildingToKill)
-            building.Kill();
+        // Prevent boss class switch suicide
+        if (IsValidBoss(player) && IsPlayerAlive(player))
+        {
+            local state = GetPropInt(player, "m_Shared.m_nPlayerState");
+            SetPropInt(player, "m_Shared.m_nPlayerState", -1);
+            RunWithDelay2(this, 0, function()
+            {
+                SetPropInt(player, "m_Shared.m_nPlayerState", state);
+            });
+        }
     }
     else
     {
-        SetPropInt(player, "m_PlayerClass.m_iClass", desiredClass);
-        RunWithDelay("SetPropInt(activator, `m_PlayerClass.m_iClass`, "+currentClass+")", player, 0);
+        if (IsPlayerAlive(player))
+        {
+            // Prevent class switch suicide
+            local state = GetPropInt(player, "m_Shared.m_nPlayerState");
+            SetPropInt(player, "m_Shared.m_nPlayerState", -1);
+            RunWithDelay2(this, 0, function()
+            {
+                SetPropInt(player, "m_Shared.m_nPlayerState", 0);
+            });
+        }
+        else
+        {
+            // Block late spawns
+            local observerTarget = GetPropEntity(player, "m_hObserverTarget");
+            if (observerTarget && observerTarget.GetClassname() == "info_observer_point")
+                SetPropInt(player, "m_iObserverMode", 5); // OBS_MODE_CHASE
+            SetPropBool(player, "m_bAllowInstantSpawn", false);
+            SetPropFloat(player, "m_flDeathTime", 1.0);
+        }
     }
+
+    if (IsNotValidRound())
+        player.ForceRespawn();
 });
 
 AddListener("team_change", 0, function (player, params)
