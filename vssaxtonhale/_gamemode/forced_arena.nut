@@ -17,18 +17,9 @@ AddListener("spawn", 0, function (player, params)
     if (IsRoundSetup())
         return;
 
-    player.TakeDamage(9999, 0, null);
     SetPropInt(player, "m_lifeState", LIFE_STATE.DEAD);
     if (player.GetTeam() != TF_TEAM_MERCS)
         player.ForceChangeTeam(TF_TEAM_MERCS, true);
-
-    local ammoPack = null;
-    while (ammoPack = FindByClassname(ammoPack, "tf_ammo_pack"))
-        if (ammoPack.GetOwner() == player)
-        {
-            ammoPack.Kill();
-            return;
-        }
 });
 
 AddListener("class_change", 0, function (player, params)
