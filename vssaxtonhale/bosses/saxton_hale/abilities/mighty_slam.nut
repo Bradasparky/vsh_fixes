@@ -64,9 +64,20 @@ class MightySlamTrait extends BossTrait
     function Weightdown()
     {
         local origin = player.GetOrigin();
-        local fraction = TraceLine(origin, origin + Vector(0, 0, -150), null);
-        if (fraction < 1)
+        local params =
+        {
+            start = origin
+            end = origin + Vector(0, 0, -150)
+            hullmin = player.GetBoundingMins()
+            hullmax = player.GetBoundingMaxs()
+            mask = 33570827 // MASK_PLAYERSOLID
+            ignore = player
+        };
+        TraceHull(params);
+
+        if (params.fraction < 1)
             return;
+
         inUse = true;
         boss.SetGravity(3);
         lastFrameDownVelocity = boss.GetAbsVelocity().z;
