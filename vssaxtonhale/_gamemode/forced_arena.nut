@@ -29,15 +29,20 @@ AddListener("class_change", 0, function (player, params)
     if (isRoundSetup)
     {
         // Prevent boss class switch suicide
-        if (IsValidBoss(player) && IsPlayerAlive(player))
+        if (IsValidBoss(player))
         {
-            local state = GetPropInt(player, "m_Shared.m_nPlayerState");
-            SetPropInt(player, "m_Shared.m_nPlayerState", -1);
-            RunWithDelay2(this, 0, function()
+            if (IsPlayerAlive(player))
             {
-                SetPropInt(player, "m_Shared.m_nPlayerState", state);
-            });
+                local state = GetPropInt(player, "m_Shared.m_nPlayerState");
+                SetPropInt(player, "m_Shared.m_nPlayerState", -1);
+                RunWithDelay2(this, 0, function()
+                {
+                    SetPropInt(player, "m_Shared.m_nPlayerState", state);
+                });
+            }
         }
+        else // Fixes switching from spectator and selecting a class not letting you respawn immediately
+            SetPropFloat(player, "m_flDeathTime", 0.0);
     }
     else
     {
@@ -61,22 +66,33 @@ AddListener("class_change", 0, function (player, params)
             SetPropFloat(player, "m_flDeathTime", 1.0);
         }
     }
-
-    if (IsNotValidRound())
-        player.ForceRespawn();
 });
 
 AddListener("team_change", 0, function (player, params)
 {
-    if (IsBoss(player) && params.team != TF_TEAM_BOSS)
-        RunWithDelay("SwitchPlayerTeam(activator, TF_TEAM_BOSS)", player, 0);
-    if (!IsBoss(player) && params.team == TF_TEAM_BOSS)
-        RunWithDelay("SwitchPlayerTeam(activator, TF_TEAM_MERCS)", player, 0);
-    if (!IsBoss(player) && params.team == TF_TEAM_SPECTATOR && params.silent)
+    if (IsBoss(player))
     {
-        local name = GetPropString(player, "m_szNetname");
-        Say(null, "Player '"+name+"' was moved to spectators for some reason. Moving them back.", false);
-        RunWithDelay("SwitchPlayerTeam(activator, TF_TEAM_MERCS)", player, 0);
+        if (params.team != TF_TEAM_BOSS)
+            RunWithDelay("SwitchPlayerTeam(activator, TF_TEAM_BOSS)", player, 0);
+    }
+    else
+    {
+        if (params.team == TF_TEAM_BOSS)
+            RunWithDelay("SwitchPlayerTeam(activator, TF_TEAM_MERCS)", player, 0);
+        else if (params.team == TF_TEAM_MERCS)
+        {
+            if ((isRoundSetup || IsNotValidRound()) && player.GetTeam() == TF_TEAM_SPECTATOR && GetPropInt(player, "m_Shared.m_iDesiredPlayerClass") > TF_CLASS_UNDEFINED)
+                RunWithDelay("activator.ForceRespawn()", player, 0.01);
+        }
+        else if (params.team == TF_TEAM_SPECTATOR)
+        {
+            if (params.silent)
+            {
+                local name = GetPropString(player, "m_szNetname");
+                Say(null, "Player '"+name+"' was moved to spectators for some reason. Moving them back.", false);
+                RunWithDelay("SwitchPlayerTeam(activator, TF_TEAM_MERCS)", player, 0);
+            }
+        }
     }
 });
 
