@@ -38,8 +38,12 @@
 //  and then pass that variable to `RemoveListener`.
 ::RemoveListener <- function(entry)
 {
-    if (entry in listeners)
-        listeners.remove(entry);
+    foreach (event, queue in listeners)
+    {
+        local listenerEntry = queue.find(entry);
+        if (listenerEntry != null)
+            queue.remove(listenerEntry);
+    }
 }
 
 ::FireListeners <- function(event, ...)
