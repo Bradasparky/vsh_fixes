@@ -57,6 +57,17 @@ AddListener("setup_end", 0, function()
     Convars.SetValue("tf_rd_points_per_approach", "10");
 });
 
+::GlobalRespawnroom <- SpawnEntityFromTable("func_respawnroom", {
+    spawnflags = 1,
+});
+GlobalRespawnroom.SetSolid(0); //SOLID_NONE
+
+AddListener("spawn", 0, function(player, params)
+{
+    if ((isRoundSetup || IsNotValidRound()) && player.GetTeam() == TF_TEAM_MERC)
+        GlobalRespawnroom.AcceptInput("StartTouch", "", player, player);
+})
+
 AddListener("death", 2, function (attacker, victim, params)
 {
     if (IsRoundSetup() && !IsAnyBossAlive())
