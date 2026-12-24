@@ -66,8 +66,6 @@ function OnGameEvent_player_hurt(params)
 
 function OnGameEvent_player_team(params)
 {
-    if (IsNotValidRound())
-        return;
     local player = GetPlayerFromUserID(params["userid"]);
     if (player == null || !player.IsValid() || !player.IsPlayer())
         return;
