@@ -18,7 +18,8 @@ ignoreWallClimb <- [
     "tf_bot",
     "obj_",
     "tf_projectile",
-    "func_button"
+    "func_button",
+    "prop_physics"
 ]
 
 function MeleeWallClimb_Hit(params)
