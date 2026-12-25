@@ -64,7 +64,7 @@ GlobalRespawnroom.SetSolid(0); //SOLID_NONE
 
 AddListener("spawn", 0, function(player, params)
 {
-    if ((isRoundSetup || IsNotValidRound()) && player.GetTeam() == TF_TEAM_MERC)
+    if (IsInWaitingForPlayers() || (isRoundSetup && !IsBoss(player)))
         GlobalRespawnroom.AcceptInput("StartTouch", "", player, player);
 })
 
