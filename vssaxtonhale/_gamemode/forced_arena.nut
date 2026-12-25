@@ -33,11 +33,10 @@ AddListener("class_change", 0, function (player, params)
         {
             if (IsPlayerAlive(player))
             {
-                local state = GetPropInt(player, "m_Shared.m_nPlayerState");
                 SetPropInt(player, "m_Shared.m_nPlayerState", -1);
                 RunWithDelay2(this, 0, function()
                 {
-                    SetPropInt(player, "m_Shared.m_nPlayerState", state);
+                    SetPropInt(player, "m_Shared.m_nPlayerState", 0);
                 });
             }
         }
@@ -49,7 +48,6 @@ AddListener("class_change", 0, function (player, params)
         if (IsPlayerAlive(player))
         {
             // Prevent class switch suicide
-            local state = GetPropInt(player, "m_Shared.m_nPlayerState");
             SetPropInt(player, "m_Shared.m_nPlayerState", -1);
             RunWithDelay2(this, 0, function()
             {
